@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0d0b09">
+<title>甲影 · 赛博龟甲</title>
+<style>
+:root{
+  --bg:#0d0b09; --bone:#e8d6b0; --gold:#d8b46a; --gold-d:#8a6a3a;
+  --ink:#d9c9a8; --dim:#9a8a70; --cyan:#4ff0d0; --fire:#ff7a2a; --red:#e2483a;
+  --card:rgba(30,24,18,.72); --line:rgba(216,180,106,.22);
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{
+  font-family:var(--serif); color:var(--ink); background:var(--bg); overflow-x:hidden;
+  background:
+    radial-gradient(ellipse at 50% -10%, rgba(216,180,106,.16), transparent 55%),
+    radial-gradient(ellipse at 50% 120%, rgba(79,240,208,.08), transparent 50%),
+    var(--bg);
+  min-height:100dvh;
+}
+/* 赛博网格 + 扫描线 */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(79,240,208,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(79,240,208,.045) 1px,transparent 1px);
+  background-size:32px 32px; mask-image:radial-gradient(ellipse at center,#000 30%,transparent 80%);-webkit-mask-image:radial-gradient(ellipse at center,#000 30%,transparent 80%)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:999;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 1px,transparent 1px 3px);opacity:.5}
+button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:none;touch-action:manipulation}
+.app{position:relative;z-index:1;max-width:520px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:0 18px calc(24px + env(safe-area-inset-bottom))}
+
+/* 顶栏 */
+.topbar{display:flex;align-items:center;justify-content:space-between;height:56px;padding-top:env(safe-area-inset-top)}
+.brand{display:flex;align-items:baseline;gap:8px;letter-spacing:6px;font-size:20px;color:var(--bone);text-shadow:0 0 12px rgba(216,180,106,.35)}
+.brand small{font-size:10px;letter-spacing:3px;color:var(--cyan);opacity:.8;font-family:ui-monospace,Consolas,monospace}
+.icons{display:flex;gap:4px}
+.icon-btn{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:17px;color:var(--dim);border:1px solid transparent;transition:.2s}
+.icon-btn:active,.icon-btn:hover{color:var(--gold);border-color:var(--line);background:rgba(216,180,106,.06)}
+.icon-btn svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.back-btn{display:none}
+.app[data-view="result"] .back-btn,.app[data-view="cast"] .back-btn{display:grid}
+
+/* 通用按钮 */
+.btn{position:relative;padding:13px 28px;border-radius:999px;font-size:16px;letter-spacing:4px;color:var(--bone);
+  border:1px solid rgba(216,180,106,.5);background:linear-gradient(180deg,rgba(70,54,34,.75),rgba(36,28,20,.85));
+  box-shadow:0 4px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,235,190,.15);transition:transform .15s,box-shadow .2s,opacity .2s}
+.btn:active{transform:scale(.96)}
+.btn:disabled{opacity:.45;pointer-events:none}
+.btn.primary{border-color:var(--gold);box-shadow:0 0 0 1px rgba(216,180,106,.15),0 0 22px rgba(216,180,106,.25),inset 0 1px 0 rgba(255,235,190,.2)}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--ink);font-size:14px;letter-spacing:2px;padding:10px 18px}
+.btn.cyan{border-color:rgba(79,240,208,.6);color:#bff8ec;box-shadow:0 0 18px rgba(79,240,208,.18)}
+
+.view{display:none;flex:1;flex-direction:column;animation:viewIn .5s ease both}
+.app[data-view="ask"] #view-ask,.app[data-view="cast"] #view-cast,.app[data-view="result"] #view-result{display:flex}
+@keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ========== 立问 ========== */
+#view-ask{justify-content:center;align-items:center;text-align:center;gap:18px;padding-bottom:40px}
+.hero-glyph{width:150px;height:150px;position:relative;margin-bottom:4px}
+.hero-glyph .ring{position:absolute;inset:0;border-radius:50%;border:1px dashed rgba(216,180,106,.45);animation:spin 40s linear infinite}
+.hero-glyph .ring.r2{inset:14px;border:1px solid rgba(79,240,208,.25);animation-duration:24s;animation-direction:reverse}
+.hero-glyph .ring.r2::after{content:"";position:absolute;top:-3px;left:50%;width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+.hero-glyph img{position:absolute;inset:38px;width:74px;height:74px;object-fit:contain;filter:invert(1) sepia(1) saturate(2.2) brightness(.95) drop-shadow(0 0 8px rgba(216,180,106,.6));animation:breathe 4s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes breathe{50%{opacity:.6;transform:scale(.96)}}
+.title{font-size:34px;letter-spacing:14px;margin:0;color:var(--bone);text-indent:14px;text-shadow:0 0 22px rgba(216,180,106,.35)}
+.subtitle{margin:-6px 0 8px;font-size:13px;letter-spacing:4px;color:var(--dim)}
+.ask-box{width:100%;position:relative}
+.ask-box textarea{width:100%;min-height:92px;resize:none;padding:16px 18px;border-radius:18px;font-family:inherit;font-size:16px;line-height:1.6;color:var(--bone);
+  background:rgba(20,16,12,.75);border:1px solid var(--line);outline:none;box-shadow:inset 0 2px 12px rgba(0,0,0,.5);transition:border-color .2s,box-shadow .2s}
+.ask-box textarea:focus{border-color:rgba(216,180,106,.6);box-shadow:inset 0 2px 12px rgba(0,0,0,.5),0 0 0 3px rgba(216,180,106,.08)}
+.ask-box textarea::placeholder{color:#6d604d}
+.ask-box .count{position:absolute;right:14px;bottom:10px;font-size:11px;color:#6d604d;font-family:ui-monospace,monospace}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.chip{font-size:12px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);color:var(--dim);background:rgba(216,180,106,.04);transition:.2s}
+.chip:active{color:var(--gold);border-color:var(--gold-d)}
+.daily{font-size:12px;color:var(--dim);letter-spacing:1px;font-family:ui-monospace,Consolas,monospace}
+.daily b{color:var(--cyan);font-weight:normal}
+
+/* ========== 灼龟（占卜页） ========== */
+#view-cast{align-items:center;text-align:center;gap:12px}
+.asked{font-size:13px;color:var(--dim);max-width:100%;padding:8px 14px;border-left:2px solid var(--gold-d);background:rgba(216,180,106,.05);border-radius:0 10px 10px 0;text-align:left;align-self:stretch;line-height:1.6}
+.asked span{color:var(--bone)}
+.shell-stage{position:relative;width:min(78vw,330px);aspect-ratio:400/560;margin:6px auto 0}
+.shell-stage .halo{position:absolute;inset:-14%;border-radius:50%;background:radial-gradient(closest-side,rgba(216,180,106,.18),transparent);transition:background .6s}
+.shell-stage.heating .halo{background:radial-gradient(closest-side,rgba(255,122,42,.45),transparent);animation:heat .5s ease-in-out infinite alternate}
+.shell-stage.done .halo{background:radial-gradient(closest-side,rgba(79,240,208,.18),transparent)}
+@keyframes heat{to{transform:scale(1.05);opacity:.75}}
+.shell{position:absolute;inset:0;background-repeat:no-repeat;background-size:182% 114%;background-position:46% 58%;
+  -webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 86%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 86%,transparent 100%);
+  filter:sepia(.25) brightness(.88) contrast(1.05);transition:filter .6s}
+.shell-stage.heating .shell{filter:sepia(.5) brightness(1.05) contrast(1.1) saturate(1.4);animation:shake .12s linear infinite}
+@keyframes shake{25%{transform:translate(.6px,-.4px)}50%{transform:translate(-.5px,.5px)}75%{transform:translate(.4px,.6px)}}
+.shell-shade{position:absolute;inset:0;border-radius:50%;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 45%,rgba(13,11,9,.55) 75%)}
+svg.cracks{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none;
+  -webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 80%,transparent 92%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 80%,transparent 92%)}
+svg.cracks path{fill:none;stroke:#2a1406;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 2px rgba(255,122,42,.9));animation:crackGlow 2.2s ease-out forwards}
+@keyframes crackGlow{0%{stroke:#ffb15a;filter:drop-shadow(0 0 4px #ff7a2a)}60%{stroke:#7a3210}100%{stroke:#2a1406;filter:drop-shadow(0 0 1px rgba(255,140,60,.4))}}
+.glyph-slot{position:absolute;left:50%;width:25%;aspect-ratio:1;transform:translate(-50%,-50%);display:grid;place-items:center}
+.glyph-slot img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;opacity:0;
+  filter:drop-shadow(0 1px 0 rgba(255,240,210,.55)) drop-shadow(0 0 0 transparent)}
+.glyph-slot.show img{animation:carve 1.1s cubic-bezier(.2,.8,.2,1) forwards}
+.glyph-slot.show::after{content:"";position:absolute;inset:-12%;border-radius:50%;border:1px solid var(--cyan);opacity:0;animation:ping 1s ease-out forwards}
+@keyframes carve{0%{opacity:0;transform:scale(1.5);filter:blur(6px) drop-shadow(0 0 10px #4ff0d0)}50%{opacity:1;filter:blur(0) drop-shadow(0 0 8px #4ff0d0)}100%{opacity:.8;transform:scale(1);filter:drop-shadow(0 1px 0 rgba(255,240,210,.55))}}
+@keyframes ping{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(1.4)}}
+.reveal-line{min-height:46px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px;letter-spacing:2px}
+.reveal-line .tag{font-family:ui-monospace,monospace;font-size:11px;color:var(--cyan);border:1px solid rgba(79,240,208,.4);padding:2px 6px;border-radius:4px;letter-spacing:1px}
+.reveal-line .nm{font-size:22px;color:var(--bone)}
+.reveal-line .mn{color:var(--dim);font-size:13px}
+.reveal-line>*{animation:viewIn .4s both}
+
+/* 灼龟进度条 */
+.fire-wrap{width:100%;max-width:330px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.progress{width:100%;height:8px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line);overflow:hidden;opacity:0;transition:opacity .2s;position:relative}
+.progress.on{opacity:1}
+.progress i{position:absolute;inset:0;width:0;border-radius:inherit;background:linear-gradient(90deg,#d8b46a,#ff7a2a 55%,#ff3d2a);box-shadow:0 0 14px rgba(255,122,42,.7);transition:background .3s}
+.progress i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);background-size:40% 100%;background-repeat:no-repeat;animation:sheen .8s linear infinite}
+.progress.full i{background:linear-gradient(90deg,#4ff0d0,#a6fff0);box-shadow:0 0 18px rgba(79,240,208,.8)}
+@keyframes sheen{from{background-position:-40% 0}to{background-position:140% 0}}
+.fire-tip{font-size:13px;min-height:20px;letter-spacing:2px;color:var(--fire);transition:color .3s}
+.fire-tip.ok{color:var(--cyan)}
+#castBtn.pulse{animation:btnPulse 1.6s ease-in-out infinite}
+@keyframes btnPulse{50%{box-shadow:0 0 0 6px rgba(216,180,106,.08),0 0 30px rgba(216,180,106,.4)}}
+#castBtn.burning{background:linear-gradient(90deg,#5a2a10,#b0461a,#5a2a10);background-size:200% 100%;animation:fireBg .6s linear infinite;border-color:var(--fire)}
+@keyframes fireBg{to{background-position:200% 0}}
+.sparks{position:fixed;inset:0;pointer-events:none;z-index:60}
+.spark{position:absolute;width:4px;height:4px;border-radius:50%;background:#ffb15a;box-shadow:0 0 8px #ff7a2a;animation:spark .9s ease-out forwards}
+@keyframes spark{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+
+/* ========== 验辞 ========== */
+#view-result{gap:14px;padding-bottom:10px}
+.result-card{position:relative;border-radius:22px;padding:22px 18px 20px;background:
+  radial-gradient(ellipse at 50% 0%,rgba(216,180,106,.14),transparent 60%),var(--card);
+  border:1px solid var(--line);box-shadow:0 10px 40px rgba(0,0,0,.5),inset 0 0 40px rgba(0,0,0,.35);overflow:hidden}
+.result-card::before{content:"";position:absolute;inset:8px;border-radius:16px;border:1px dashed rgba(216,180,106,.14);pointer-events:none}
+.r-meta{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);font-family:ui-monospace,Consolas,monospace;letter-spacing:1px}
+.r-q{margin:12px 0 18px;font-size:16px;line-height:1.7;color:var(--bone);text-align:center}
+.r-q::before,.r-q::after{color:var(--gold-d)}
+.r-q::before{content:"「"}.r-q::after{content:"」"}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sym{position:relative;text-align:center;padding:14px 4px 12px;border-radius:14px;background:rgba(10,8,6,.45);border:1px solid rgba(216,180,106,.12);opacity:0;animation:viewIn .6s forwards}
+.sym:nth-child(2){animation-delay:.15s}.sym:nth-child(3){animation-delay:.3s}
+.sym .cat{font-size:11px;letter-spacing:2px;color:var(--cyan);font-family:ui-monospace,monospace}
+.sym img{width:58px;height:58px;object-fit:contain;margin:6px auto 2px;display:block;filter:invert(1) sepia(1) saturate(2) brightness(.95) drop-shadow(0 0 6px rgba(216,180,106,.55))}
+.sym .nm{font-size:20px;color:var(--bone)}
+.sym .mn{font-size:11px;color:var(--dim);margin-top:4px;line-height:1.4;min-height:30px}
+.sym.good{border-color:rgba(79,240,208,.3)}.sym.warn{border-color:rgba(226,72,58,.35)}
+.verse{margin:18px 0 0;text-align:center;font-size:17px;line-height:1.8;color:var(--gold);letter-spacing:2px;text-shadow:0 0 12px rgba(216,180,106,.25)}
+.section-h{display:flex;align-items:center;gap:10px;font-size:13px;letter-spacing:4px;color:var(--gold);margin:22px 0 10px}
+.section-h::before,.section-h::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent)}
+.ai-badge{font-family:ui-monospace,monospace;font-size:10px;letter-spacing:1px;padding:2px 6px;border-radius:4px;color:var(--cyan);border:1px solid rgba(79,240,208,.4)}
+.reading{font-size:14.5px;line-height:1.95;color:var(--ink);text-align:justify;white-space:pre-wrap;word-break:break-word}
+.reading b{color:var(--bone);font-weight:600}
+.reading .cursor{display:inline-block;width:7px;height:15px;background:var(--cyan);vertical-align:-2px;margin-left:2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.reading-tip{margin-top:10px;font-size:11px;color:#6d604d;text-align:center}
+.reading-tip a{color:var(--cyan);text-decoration:none;cursor:pointer}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.actions .btn{padding:12px 10px;font-size:14px;letter-spacing:2px}
+.actions .wide{grid-column:1/-1}
+.disclaim{text-align:center;font-size:11px;color:#5d5243;letter-spacing:1px}
+/* 焚甲 */
+.result-card.burn{animation:burnOut 1.6s ease-in forwards}
+.result-card.burn::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 110%,rgba(255,90,20,.9),rgba(255,140,40,.5) 35%,transparent 70%);animation:flame .25s ease-in-out infinite alternate}
+@keyframes burnOut{0%{filter:none}40%{filter:brightness(1.6) sepia(1) saturate(3)}100%{opacity:0;transform:translateY(-20px) scale(.94);filter:blur(6px) brightness(.2)}}
+@keyframes flame{to{transform:translateY(-8px) scaleY(1.08);opacity:.75}}
+
+/* ========== 浮层 ========== */
+.overlay{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(8,6,5,.86);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .3s}
+.overlay.on{opacity:1;pointer-events:auto}
+.panel{width:100%;max-width:440px;max-height:86dvh;overflow:auto;border-radius:20px;padding:22px 20px;background:#17120e;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.panel h3{margin:0 0 4px;font-size:18px;letter-spacing:4px;color:var(--bone);font-weight:normal}
+.panel .hint{font-size:12px;color:var(--dim);line-height:1.7;margin:0 0 14px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;color:var(--dim);margin-bottom:6px;letter-spacing:1px}
+.field input,.field select{width:100%;padding:11px 12px;border-radius:10px;background:#0f0c09;border:1px solid var(--line);color:var(--bone);font-size:14px;font-family:ui-monospace,Consolas,monospace;outline:none}
+.field input:focus{border-color:var(--gold-d)}
+.field input[type=range]{padding:0;accent-color:var(--gold);border:none;background:none}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.switch{display:flex;align-items:center;justify-content:space-between;font-size:14px;padding:10px 0;border-top:1px solid rgba(216,180,106,.08)}
+.switch input{width:20px;height:20px;accent-color:var(--gold)}
+.panel-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+
+/* 入龟甲 */
+#enter .inner{text-align:center}
+#enter .t1{font-size:22px;letter-spacing:8px;color:var(--bone);margin-bottom:10px}
+#enter .t2{font-size:13px;color:var(--dim);letter-spacing:2px;margin-bottom:34px}
+.hold{position:relative;width:132px;height:132px;margin:0 auto;border-radius:50%;display:grid;place-items:center;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-touch-callout:none}
+.hold svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.hold circle{fill:none;stroke-width:3}
+.hold .bgc{stroke:rgba(216,180,106,.18)}
+.hold .fgc{stroke:var(--gold);stroke-linecap:round;stroke-dasharray:390;stroke-dashoffset:390;filter:drop-shadow(0 0 6px rgba(216,180,106,.8))}
+.hold .core{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;font-size:15px;letter-spacing:3px;color:var(--bone);background:radial-gradient(circle,rgba(70,54,34,.9),rgba(30,24,18,.95));border:1px solid rgba(216,180,106,.4);transition:transform .2s}
+.hold.pressing .core{transform:scale(.93);box-shadow:0 0 30px rgba(216,180,106,.35)}
+.hold.done .fgc{stroke:var(--cyan)}
+
+/* 历史 */
+.hist-item{display:flex;gap:12px;align-items:center;padding:12px 4px;border-bottom:1px solid rgba(216,180,106,.08);cursor:pointer}
+.hist-item:active{background:rgba(216,180,106,.05)}
+.hist-glyphs{display:flex;gap:2px}
+.hist-glyphs img{width:24px;height:24px;filter:invert(1) sepia(1) saturate(2) brightness(.9)}
+.hist-text{flex:1;min-width:0}
+.hist-text .q{font-size:14px;color:var(--bone);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hist-text .d{font-size:11px;color:var(--dim);font-family:ui-monospace,monospace;margin-top:3px}
+.empty{text-align:center;color:var(--dim);font-size:13px;padding:30px 0}
+
+/* 分享图 */
+#share .panel{text-align:center}
+#share img{width:100%;border-radius:12px;display:block;margin:4px 0 12px;box-shadow:0 8px 30px rgba(0,0,0,.6)}
+
+/* toast */
+.toast{position:fixed;left:50%;top:18%;transform:translate(-50%,-10px);z-index:80;padding:10px 18px;border-radius:999px;font-size:13px;letter-spacing:1px;
+  background:rgba(23,18,14,.95);border:1px solid var(--line);color:var(--bone);opacity:0;pointer-events:none;transition:.3s;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="app" id="app" data-view="ask">
+  <header class="topbar">
+    <div class="row" style="gap:4px">
+      <button class="icon-btn back-btn" id="backBtn" title="返回" aria-label="返回">
+        <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div class="brand">甲影<small>CYBER·ORACLE</small></div>
+    </div>
+    <div class="icons">
+      <button class="icon-btn" id="histBtn" title="占卜记录" aria-label="占卜记录">
+        <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+      </button>
+      <button class="icon-btn" id="soundBtn" title="声音" aria-label="声音"></button>
+      <button class="icon-btn" id="setBtn" title="设置" aria-label="设置">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- 页一：立问 -->
+  <section class="view" id="view-ask">
+    <div class="hero-glyph"><div class="ring"></div><div class="ring r2"></div><img id="heroGlyph" alt=""></div>
+    <h1 class="title">甲影</h1>
+    <p class="subtitle">灼甲观兆 · 一问一卜</p>
+    <div class="ask-box">
+      <textarea id="qInput" maxlength="60" placeholder="写下此刻你真正想问的一句话……"></textarea>
+      <span class="count" id="qCount">0/60</span>
+    </div>
+    <div class="chips" id="chips"></div>
+    <button class="btn primary" id="lockBtn">立 问</button>
+    <div class="daily" id="daily"></div>
+  </section>
+
+  <!-- 页二：灼龟 -->
+  <section class="view" id="view-cast">
+    <div class="asked">所问：<span id="castQ"></span></div>
+    <div class="shell-stage" id="stage">
+      <div class="halo"></div>
+      <div class="shell" id="shell"></div>
+      <div class="shell-shade"></div>
+      <svg class="cracks" id="cracks" viewBox="0 0 100 140" preserveAspectRatio="none"></svg>
+      <div class="glyph-slot" style="top:27%"><img alt=""></div>
+      <div class="glyph-slot" style="top:52%"><img alt=""></div>
+      <div class="glyph-slot" style="top:77%"><img alt=""></div>
+    </div>
+    <div class="reveal-line" id="revealLine"></div>
+    <div class="fire-wrap">
+      <div class="progress" id="progress"><i id="progressBar"></i></div>
+      <div class="fire-tip" id="fireTip"></div>
+      <button class="btn primary pulse" id="castBtn">随问而占</button>
+    </div>
+  </section>
+
+  <!-- 页三：验辞 -->
+  <section class="view" id="view-result">
+    <div class="result-card" id="resultCard">
+      <div class="r-meta"><span id="rDate"></span><span id="rNo"></span></div>
+      <div class="r-q" id="rQ"></div>
+      <div class="trio" id="trio"></div>
+      <div class="verse" id="verse"></div>
+      <div class="section-h">解 卦 <span class="ai-badge" id="aiBadge">AI</span></div>
+      <div class="reading" id="reading"></div>
+      <div class="reading-tip" id="readingTip"></div>
+    </div>
+    <div class="actions">
+      <button class="btn cyan" id="saveBtn">保存签图</button>
+      <button class="btn" id="againBtn">再问一事</button>
+      <button class="btn ghost wide" id="burnBtn">合甲焚之 · 返回</button>
+    </div>
+    <div class="disclaim">卜以决疑 · 不疑何卜 · 结果仅供娱乐</div>
+  </section>
+</div>
+
+<!-- 入龟甲 -->
+<div class="overlay" id="enter">
+  <div class="inner">
+    <div class="t1">甲未开 · 问未立</div>
+    <div class="t2">按住印记，静心默念所问</div>
+    <div class="hold" id="hold">
+      <svg viewBox="0 0 132 132"><circle class="bgc" cx="66" cy="66" r="62"/><circle class="fgc" id="holdRing" cx="66" cy="66" r="62"/></svg>
+      <div class="core" id="holdText">按 住</div>
+    </div>
+    <button class="btn ghost" id="enterCancel" style="margin-top:34px">稍后再问</button>
+  </div>
+</div>
+
+<!-- 设置 -->
+<div class="overlay" id="settings">
+  <div class="panel">
+    <h3>设置</h3>
+    <p class="hint">AI 解卦支持任意 OpenAI 兼容接口（DeepSeek、通义千问、Kimi、OpenRouter 等）。密钥只保存在本机浏览器里。不填也能用，会改用内置的离线解卦。</p>
+    <div class="field"><label>接口预设</label>
+      <select id="sPreset">
+        <option value="">自定义</option>
+        <option value="https://api.deepseek.com/v1|deepseek-chat">DeepSeek</option>
+        <option value="https://dashscope.aliyuncs.com/compatible-mode/v1|qwen-plus">通义千问（DashScope）</option>
+        <option value="https://api.moonshot.cn/v1|moonshot-v1-8k">Kimi（Moonshot）</option>
+        <option value="https://openrouter.ai/api/v1|deepseek/deepseek-chat">OpenRouter</option>
+        <option value="https://api.openai.com/v1|gpt-4o-mini">OpenAI</option>
+      </select>
+    </div>
+    <div class="field"><label>接口地址 Base URL</label><input id="sBase" placeholder="https://api.deepseek.com/v1"></div>
+    <div class="field"><label>模型 Model</label><input id="sModel" placeholder="deepseek-chat"></div>
+    <div class="field"><label>API Key</label><input id="sKey" type="password" placeholder="sk-..." autocomplete="off"></div>
+    <div class="field"><label>背景音量 <span id="sVolV"></span></label><input id="sVol" type="range" min="0" max="100" step="1"></div>
+    <label class="switch">每日只限三问（更有仪式感）<input type="checkbox" id="sLimit"></label>
+    <label class="switch">震动反馈（手机）<input type="checkbox" id="sVibe"></label>
+    <div class="panel-actions">
+      <button class="btn ghost" id="sTest">测试 AI</button>
+      <button class="btn primary" id="sSave" style="padding:10px 22px;font-size:14px">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 历史 -->
+<div class="overlay" id="history">
+  <div class="panel">
+    <div class="row"><h3>占卜记录</h3><button class="btn ghost" id="histClear" style="padding:6px 12px;font-size:12px">清空</button></div>
+    <p class="hint">最近 50 次占问，只保存在本机。</p>
+    <div id="histList"></div>
+    <div class="panel-actions"><button class="btn ghost" data-close>关闭</button></div>
+  </div>
+</div>
+
+<!-- 签图 -->
+<div class="overlay" id="share">
+  <div class="panel">
+    <img id="shareImg" alt="签图">
+    <p class="hint" style="text-align:center;margin:0 0 6px">手机上长按图片可保存或分享</p>
+    <div class="panel-actions" style="justify-content:center">
+      <a class="btn cyan" id="shareDl" download="甲影签图.png" style="text-decoration:none;font-size:14px;padding:10px 20px">下载图片</a>
+      <button class="btn ghost" data-close>关闭</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="sparks" id="sparks"></div>
+
+<script src="assets.js"></script>
+<script>
+"use strict";
+const A = window.ORACLE_ASSETS || { glyphs:{}, shell:"images/shell.jpg" };
+const $ = s => document.querySelector(s);
+const glyphSrc = n => A.glyphs[n] || ("glyphs/" + n + ".png");
+
+/* ================= 符号库：象 · 势 · 兆 ================= */
+const SYMBOLS = {
+  象: [
+    { name:"人", meaning:"自我 / 关系 / 群体", read:"此事的关键在“人”。你与他人的关系、你如何看待自己，是眼下的核心。" },
+    { name:"心", meaning:"情绪 / 意志 / 动机", read:"心绪先于事态。你此刻的情绪和动机，比外部条件更能左右走向。" },
+    { name:"口", meaning:"语言 / 承诺 / 入口", read:"言语是此事的门。一句该说没说的话、一个未兑现的承诺，正卡在关口。" },
+    { name:"目", meaning:"认知 / 观察 / 真相", read:"所见未必是全貌。真相还有一层没显出来，需要多看、多问。" },
+    { name:"又", meaning:"行动 / 掌控 / 能力", read:"你手里其实有能用的力量，只是还没出手。" },
+    { name:"止", meaning:"进展 / 路径 / 停顿", read:"脚步正走在半路，进还是停，全在一念之间。" },
+    { name:"日", meaning:"时间 / 显现 / 光明", read:"时机正在显现。像白日升起，事情会慢慢明朗、被人看见。" },
+    { name:"月", meaning:"潜意识 / 周期 / 隐秘", read:"底下有暗流。有些念头在心里反复出现，事情也带着周期性的起伏。" },
+    { name:"水", meaning:"流动 / 情绪 / 变化", read:"局面像水一样在流动，能载舟也能覆舟，不宜硬扛。" },
+    { name:"火", meaning:"能量 / 破坏 / 转化", read:"能量正旺，也有灼伤的可能。这件事带着转化的力量，旧的东西会被烧掉。" },
+    { name:"土", meaning:"根基 / 现实 / 承载", read:"答案在根基里。回到现实条件和自己能承受的范围，踏实最重要。" },
+    { name:"室", meaning:"内在 / 安全 / 私域", read:"问题其实朝内。安全感、私人空间、家，才是这件事真正的底色。" },
+    { name:"山", meaning:"阻碍 / 稳重 / 依靠", read:"前面有山。阻碍是真实存在的，但山也意味着稳重和可以依靠。" },
+    { name:"田", meaning:"耕耘 / 积累 / 收成", read:"这是耕耘的象。事情需要时间去积累，种下什么就收什么。" },
+    { name:"王", meaning:"权威 / 主导 / 规则", read:"有人在主导局面。可能是某个权威，也可能是你自己。" }
+  ],
+  势: [
+    { name:"往", meaning:"方向 / 前行", read:"宜往。朝一个方向迈出去，比在原地反复想更有用。" },
+    { name:"令", meaning:"发令 / 驱动", read:"宜立令。给自己或别人一个明确的要求和期限，事情才会动起来。" },
+    { name:"求", meaning:"欲望 / 追逐", read:"宜求。坦然说出你想要什么，欲望本身就是方向。" },
+    { name:"取", meaning:"主动 / 夺取", read:"宜取。机会要自己伸手去拿，犹豫就会错过。" },
+    { name:"合", meaning:"联结 / 妥协", read:"宜合。合作、联结或者适当让一步，局面会柔和下来。" },
+    { name:"分", meaning:"切割 / 决断", read:"宜分。该切的切，该定的定，拖着只会更乱。" },
+    { name:"受", meaning:"承受 / 接纳", read:"宜受。先接纳现状和别人的给予，被动之中也有收获。" },
+    { name:"守", meaning:"防御 / 维持", read:"宜守。守住已有的，不冒进，稳住就是赢。" },
+    { name:"用", meaning:"运用 / 施行", read:"宜用。把手上现有的资源和本事用起来，别再等了。" },
+    { name:"作", meaning:"作为 / 创造", read:"宜作。亲自动手去做，行动会改写答案。" },
+    { name:"祭", meaning:"敬奉 / 付出", read:"宜敬。先付出、先放下一些东西，用诚意换回应。" }
+  ],
+  兆: [
+    { name:"吉", meaning:"顺遂 / 可行", tone:"good", read:"兆吉：顺，可行。" },
+    { name:"安", meaning:"稳定 / 平衡", tone:"good", read:"兆安：局势会趋于稳定，不必太担心。" },
+    { name:"明", meaning:"清晰 / 可见", tone:"good", read:"兆明：答案会越来越清楚，看清之后就好做选择。" },
+    { name:"生", meaning:"萌发 / 转机", tone:"good", read:"兆生：有新的转机正在冒头，值得期待。" },
+    { name:"多", meaning:"复杂 / 过量", tone:"mid",  read:"兆多：枝节多、变数也多，宜化繁为简。" },
+    { name:"少", meaning:"稀缺 / 简化", tone:"mid",  read:"兆少：资源或回应有限，少即是多，专心抓一件事。" },
+    { name:"危", meaning:"不稳 / 悬置", tone:"warn", read:"兆危：还悬着没定，需要谨慎，给自己留余地。" },
+    { name:"亡", meaning:"终结 / 失去", tone:"warn", read:"兆亡：有一部分即将结束。放下旧的，新的才会进来。" }
+  ]
+};
+const ALL_NAMES = [...SYMBOLS.象, ...SYMBOLS.势, ...SYMBOLS.兆].map(s => s.name);
+
+/* ================= 状态与存储 ================= */
+const LS = {
+  get(k, d){ try{ const v = localStorage.getItem("jy_" + k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem("jy_" + k, JSON.stringify(v)); }catch(e){} }
+};
+const cfg = Object.assign({ base:"", model:"", key:"", vol:18, limit:true, vibe:true, muted:false }, LS.get("cfg", {}));
+const DAILY_LIMIT = 3;
+let state = { q:"", draw:null, record:null, busy:false, aiCtrl:null };
+
+function todayStr(){ const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }
+function getDaily(){ const d = LS.get("daily", {}); return d.date === todayStr() ? d.count : 0; }
+function addDaily(){ LS.set("daily", { date: todayStr(), count: getDaily() + 1 }); renderDaily(); }
+function renderDaily(){
+  const c = getDaily();
+  $("#daily").innerHTML = cfg.limit
+    ? (c >= DAILY_LIMIT ? `今日三问已尽 · 明日再来` : `今日已占 <b>${c}</b> / ${DAILY_LIMIT}`)
+    : `今日已占 <b>${c}</b> 次`;
+}
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const rand = arr => arr[Math.floor(Math.random() * arr.length)];
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function vibe(p){ if (cfg.vibe && navigator.vibrate) try{ navigator.vibrate(p); }catch(e){} }
+let toastT;
+function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2200); }
+function setView(v){ $("#app").dataset.view = v; window.scrollTo({ top:0, behavior:"smooth" }); }
+function openOv(id){ $("#" + id).classList.add("on"); }
+function closeOv(id){ $("#" + id).classList.remove("on"); }
+document.querySelectorAll(".overlay").forEach(o => {
+  o.addEventListener("click", e => { if (e.target === o && o.id !== "enter") closeOv(o.id); });
+  o.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeOv(o.id));
+});
+
+/* ================= 背景音乐（默认小音量） ================= */
+const bgm = new Audio("bgm.mp3");
+bgm.loop = true; bgm.preload = "none";
+let fadeT = null;
+const targetVol = () => cfg.muted ? 0 : Math.min(1, cfg.vol / 100);
+function playBgm(){
+  if (cfg.muted || targetVol() === 0) return;
+  clearInterval(fadeT);
+  if (bgm.paused){ bgm.volume = 0; bgm.play().then(() => fadeTo(targetVol(), 1500)).catch(() => {}); }
+  else fadeTo(targetVol(), 600);
+}
+function fadeTo(v, ms){
+  clearInterval(fadeT);
+  const from = bgm.volume, steps = Math.max(1, Math.round(ms / 50)); let i = 0;
+  fadeT = setInterval(() => {
+    i++; bgm.volume = Math.max(0, Math.min(1, from + (v - from) * i / steps));
+    if (i >= steps){ clearInterval(fadeT); if (v === 0) bgm.pause(); }
+  }, 50);
+}
+function renderSoundIcon(){
+  $("#soundBtn").innerHTML = cfg.muted
+    ? '<svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M23 9l-6 6M17 9l6 6"/></svg>'
+    : '<svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>';
+}
+$("#soundBtn").onclick = () => {
+  cfg.muted = !cfg.muted; LS.set("cfg", cfg); renderSoundIcon();
+  if (cfg.muted) fadeTo(0, 400); else playBgm();
+  toast(cfg.muted ? "已静音" : "背景音乐已开启");
+};
+
+/* ================= 页一：立问 ================= */
+const CHIPS = ["这段感情会有结果吗", "近期适合换工作吗", "这次考试能顺利吗", "今天宜做什么", "我该不该开口"];
+$("#chips").innerHTML = CHIPS.map(c => `<button class="chip">${c}</button>`).join("");
+$("#chips").onclick = e => { if (e.target.classList.contains("chip")){ $("#qInput").value = e.target.textContent; onInput(); vibe(10); } };
+function onInput(){ $("#qCount").textContent = $("#qInput").value.length + "/60"; }
+$("#qInput").addEventListener("input", onInput);
+$("#qInput").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey){ e.preventDefault(); lockQuestion(); } });
+$("#lockBtn").onclick = lockQuestion;
+
+function lockQuestion(){
+  playBgm();
+  const q = $("#qInput").value.trim();
+  if (!q){ toast("先写下你想问的事"); $("#qInput").focus(); return; }
+  if (!/[\u4e00-\u9fa5]/.test(q) || q.replace(/[\s\p{P}\d]/gu, "").length < 2){ toast("请用一句完整的中文来问"); return; }
+  if (cfg.limit && getDaily() >= DAILY_LIMIT){ toast("今日三问已尽，可在设置中关闭限制"); return; }
+  state.q = q;
+  vibe(15);
+  openEnter();
+}
+
+/* 入龟甲：长按 1.2 秒 */
+const HOLD_MS = 1200;
+let holdRaf = null, holdStart = 0;
+function openEnter(){ resetHold(); openOv("enter"); }
+function resetHold(){
+  cancelAnimationFrame(holdRaf); holdRaf = null;
+  $("#holdRing").style.strokeDashoffset = 390;
+  $("#hold").classList.remove("pressing", "done"); $("#holdText").textContent = "按 住";
+}
+function holdDown(e){
+  e.preventDefault();
+  if (holdRaf) return;
+  playBgm();
+  $("#hold").classList.add("pressing"); $("#holdText").textContent = "凝 神";
+  holdStart = performance.now(); vibe(10);
+  const tick = now => {
+    const p = Math.min(1, (now - holdStart) / HOLD_MS);
+    $("#holdRing").style.strokeDashoffset = 390 * (1 - p);
+    if (p >= 1){
+      holdRaf = null; $("#hold").classList.add("done"); $("#holdText").textContent = "入 甲"; vibe([20, 40, 30]);
+      setTimeout(() => { closeOv("enter"); goCast(); }, 350);
+      return;
+    }
+    holdRaf = requestAnimationFrame(tick);
+  };
+  holdRaf = requestAnimationFrame(tick);
+}
+function holdUp(){ if (holdRaf && !$("#hold").classList.contains("done")) resetHold(); }
+$("#hold").addEventListener("pointerdown", holdDown);
+["pointerup", "pointerleave", "pointercancel"].forEach(ev => $("#hold").addEventListener(ev, holdUp));
+$("#hold").addEventListener("contextmenu", e => e.preventDefault());
+$("#enterCancel").onclick = () => { resetHold(); closeOv("enter"); };
+
+/* ================= 页二：灼龟 ================= */
+$("#shell").style.backgroundImage = `url("${A.shell}")`;
+function goCast(){
+  $("#castQ").textContent = state.q;
+  $("#cracks").innerHTML = "";
+  document.querySelectorAll(".glyph-slot").forEach(s => { s.classList.remove("show"); s.querySelector("img").removeAttribute("src"); });
+  $("#revealLine").innerHTML = "";
+  $("#stage").className = "shell-stage";
+  $("#progress").className = "progress"; $("#progressBar").style.width = "0";
+  $("#fireTip").className = "fire-tip"; $("#fireTip").textContent = "轻触下方，以火灼甲";
+  const b = $("#castBtn"); b.disabled = false; b.textContent = "随问而占"; b.className = "btn primary pulse"; b.style.display = "";
+  state.busy = false;
+  setView("cast");
+}
+$("#castBtn").onclick = cast;
+
+function drawThree(){
+  return [
+    { ...rand(SYMBOLS.象), cat:"象" },
+    { ...rand(SYMBOLS.势), cat:"势" },
+    { ...rand(SYMBOLS.兆), cat:"兆" }
+  ];
+}
+function burstSparks(el, n = 14){
+  const r = el.getBoundingClientRect(), box = $("#sparks");
+  for (let i = 0; i < n; i++){
+    const s = document.createElement("i"); s.className = "spark";
+    s.style.left = (r.left + r.width / 2 + (Math.random() - .5) * r.width * .6) + "px";
+    s.style.top = (r.top + r.height / 2) + "px";
+    s.style.setProperty("--dx", ((Math.random() - .5) * 160) + "px");
+    s.style.setProperty("--dy", (-40 - Math.random() * 120) + "px");
+    if (Math.random() > .6) s.style.background = "#4ff0d0";
+    box.appendChild(s); setTimeout(() => s.remove(), 950);
+  }
+}
+
+async function cast(){
+  if (state.busy) return;
+  if (cfg.limit && getDaily() >= DAILY_LIMIT){ toast("今日三问已尽"); return; }
+  state.busy = true;
+  const btn = $("#castBtn"), bar = $("#progressBar"), prog = $("#progress"), tip = $("#fireTip"), stage = $("#stage");
+  btn.className = "btn primary burning"; btn.textContent = "灼 甲 中"; btn.disabled = true;
+  prog.className = "progress on"; stage.classList.add("heating");
+  burstSparks(btn); vibe(15);
+
+  // 灼龟进度条：约 1.6 秒，阶段提示 + 颜色变化 + 震动
+  const TIPS = [[0, "起火 · 钻凿已成"], [.3, "火候渐足"], [.6, "甲面微响……"], [.85, "兆纹将现"]];
+  const DUR = 1600, t0 = performance.now(); let ti = -1;
+  await new Promise(res => {
+    const step = now => {
+      const p = Math.min(1, (now - t0) / DUR);
+      const eased = 1 - Math.pow(1 - p, 2.2);
+      bar.style.width = (eased * 100) + "%";
+      const idx = TIPS.reduce((a, t, i) => p >= t[0] ? i : a, 0);
+      if (idx !== ti){ ti = idx; tip.textContent = TIPS[idx][1]; vibe(12); if (idx) burstSparks(stage, 6); }
+      if (p < 1) requestAnimationFrame(step); else res();
+    };
+    requestAnimationFrame(step);
+  });
+  prog.classList.add("full"); tip.className = "fire-tip ok"; tip.textContent = "✦ 卜 成 ✦";
+  vibe([30, 50, 60]);
+  stage.classList.remove("heating");
+  btn.style.display = "none";
+
+  // 兆纹裂开
+  drawCracks();
+  await sleep(700);
+
+  // 依次显现三字
+  const draw = drawThree();
+  state.draw = draw;
+  addDaily();
+  const slots = document.querySelectorAll(".glyph-slot");
+  for (let i = 0; i < 3; i++){
+    const s = draw[i];
+    slots[i].querySelector("img").src = glyphSrc(s.name);
+    slots[i].classList.add("show");
+    $("#revealLine").innerHTML = `<span class="tag">${s.cat}</span><span class="nm">${s.name}</span><span class="mn">${s.meaning.split("/")[0].trim()}</span>`;
+    vibe(18);
+    await sleep(1150);
+  }
+  stage.classList.add("done");
+  tip.textContent = "兆已显，正在成辞……";
+  await sleep(700);
+  showResult(makeRecord(draw));
+}
+
+/* 随机生成兆纹（甲骨灼裂的“卜”字形裂纹） */
+function drawCracks(){
+  const svg = $("#cracks"); svg.innerHTML = "";
+  const paths = [];
+  const walk = (x, y, ang, len, seg, w) => {
+    let d = `M${x.toFixed(1)} ${y.toFixed(1)}`;
+    for (let i = 0; i < seg; i++){
+      ang += (Math.random() - .5) * .7;
+      x += Math.cos(ang) * len / seg; y += Math.sin(ang) * len / seg;
+      d += ` L${x.toFixed(1)} ${y.toFixed(1)}`;
+      if (w > .5 && Math.random() < .28) paths.push(walk(x, y, ang + (Math.random() > .5 ? 1 : -1) * (0.8 + Math.random() * .6), len * .45, 4, w * .55));
+    }
+    return { d, w, len };
+  };
+  // 主纹（竖）+ 支纹（横），即“卜”
+  paths.push(walk(50 + (Math.random() - .5) * 6, 20, Math.PI / 2, 100, 12, 1.1));
+  paths.push(walk(50, 50 + (Math.random() - .5) * 20, Math.random() > .5 ? -0.25 : Math.PI + 0.25, 30, 6, .8));
+  paths.push(walk(50, 85 + (Math.random() - .5) * 16, Math.random() > .5 ? 0.2 : Math.PI - 0.2, 26, 5, .7));
+  paths.forEach((p, i) => {
+    const el = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    el.setAttribute("d", p.d); el.setAttribute("stroke-width", p.w);
+    el.setAttribute("vector-effect", "non-scaling-stroke");
+    el.style.strokeWidth = (p.w * 2.2) + "px";
+    svg.appendChild(el);
+    const L = el.getTotalLength();
+    el.style.strokeDasharray = L; el.style.strokeDashoffset = L;
+    el.animate([{ strokeDashoffset:L }, { strokeDashoffset:0 }], { duration: 380 + p.len * 4, delay: i * 40, easing:"cubic-bezier(.3,.7,.2,1)", fill:"forwards" });
+  });
+}
+
+/* ================= 页三：验辞 ================= */
+const VERSE_TPL = [
+  (a, b, c) => `今有「${a}」显，其行在「${b}」，终归于「${c}」。`,
+  (a, b, c) => `所见为「${a}」，动而成「${b}」，其应在「${c}」。`,
+  (a, b, c) => `从「${a}」观之，其势在「${b}」，其兆曰「${c}」。`,
+  (a, b, c) => `「${a}」为今，「${b}」为变，「${c}」为归。`,
+  (a, b, c) => `贞：${a}而${b}，${c}。`
+];
+function makeRecord(draw){
+  const [x, s, z] = draw;
+  const rec = {
+    id: Date.now(), time: new Date().toISOString(), q: state.q,
+    names: draw.map(d => d.name), verse: rand(VERSE_TPL)(x.name, s.name, z.name),
+    reading: "", ai: false
+  };
+  return rec;
+}
+function findSym(name){
+  for (const cat of ["象", "势", "兆"]){ const s = SYMBOLS[cat].find(v => v.name === name); if (s) return { ...s, cat }; }
+  return { name, meaning:"", read:"", cat:"" };
+}
+function fmtDate(iso){ const d = new Date(iso); return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,"0")}.${String(d.getDate()).padStart(2,"0")} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; }
+function ganzhi(iso){
+  const d = new Date(iso); const base = Date.UTC(1984, 1, 2); // 甲子日参考
+  const days = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - base) / 864e5);
+  const g = "甲乙丙丁戊己庚辛壬癸", z = "子丑寅卯辰巳午未申酉戌亥";
+  const n = ((days % 60) + 60) % 60; return g[n % 10] + z[n % 12] + "日";
+}
+
+function showResult(rec, fromHistory = false){
+  state.record = rec;
+  const syms = rec.names.map(findSym);
+  $("#resultCard").classList.remove("burn");
+  $("#rDate").textContent = fmtDate(rec.time) + " · " + ganzhi(rec.time);
+  $("#rNo").textContent = "NO." + String(rec.id).slice(-6);
+  $("#rQ").textContent = rec.q;
+  $("#trio").innerHTML = syms.map(s => `
+    <div class="sym ${s.tone || ""}">
+      <div class="cat">${s.cat}</div>
+      <img src="${glyphSrc(s.name)}" alt="${s.name}">
+      <div class="nm">${s.name}</div>
+      <div class="mn">${s.meaning}</div>
+    </div>`).join("");
+  $("#verse").textContent = rec.verse;
+  setView("result");
+  if (fromHistory && rec.reading){
+    renderReading(rec.reading, false); setBadge(rec.ai); $("#readingTip").innerHTML = "";
+  } else {
+    interpret(rec);
+  }
+}
+function setBadge(ai){ const b = $("#aiBadge"); b.textContent = ai ? "AI" : "离线"; b.style.opacity = 1; }
+function renderReading(text, typing){
+  const html = esc(text).replace(/【(.+?)】/g, "<b>【$1】</b>");
+  $("#reading").innerHTML = html + (typing ? '<span class="cursor"></span>' : "");
+}
+
+/* ---------- 离线解卦（无 AI 时使用） ---------- */
+const TOPICS = [
+  { k:"感情", re:/感情|喜欢|爱|恋|对象|复合|分手|婚|暗恋|表白|桃花|前任|男友|女友|老公|老婆|ta|他|她/i },
+  { k:"事业", re:/工作|事业|职|升|面试|老板|领导|跳槽|offer|项目|创业|公司|同事|加薪/i },
+  { k:"学业", re:/考|学|成绩|论文|上岸|录取|毕业|读研|留学|作业|答辩/ },
+  { k:"财运", re:/钱|财|投资|股|基金|收入|赚|涨|买房|理财|副业/ },
+  { k:"身心", re:/身体|健康|病|睡|减肥|焦虑|情绪|压力|累/ },
+  { k:"出行", re:/出行|旅行|旅游|搬家|出差|回家|远方/ }
+];
+const TOPIC_LINE = {
+  感情:{ good:"在感情上，这一卦是可以期待的，但要靠真诚去推进，而不是等对方先动。", mid:"在感情上，彼此之间的变数还多，与其猜，不如找个机会坦白聊一次。", warn:"在感情上，先照顾好自己的感受，别把全部重心压在一个人身上。" },
+  事业:{ good:"在事业上，这是一个可以出手的信号，准备好的事情就大胆推进。", mid:"在事业上，事情需要梳理，先理清优先级，再谈突破。", warn:"在事业上，暂时不宜冒进，先稳住基本盘，把风险想在前面。" },
+  学业:{ good:"在学业上，状态是顺的，保持节奏，结果会对得起付出。", mid:"在学业上，要学的东西多而杂，挑最关键的一块死磕。", warn:"在学业上，有薄弱的环节需要正视，现在补还来得及。" },
+  财运:{ good:"在财运上，有可以把握的机会，但量力而行才能长久。", mid:"在财运上，进出都多，先把账算清楚，再决定下一步。", warn:"在财运上，宜守不宜攻，任何“稳赚”的说法都要多打一个问号。" },
+  身心:{ good:"在身心上，整体在往好的方向走，给自己一点耐心。", mid:"在身心上，杂事太多耗着你，试着删掉一些不必要的消耗。", warn:"在身心上，身体和情绪在提醒你停一停，休息不是偷懒。" },
+  出行:{ good:"在出行上，是顺遂的，路上会有意外的收获。", mid:"在出行上，计划要留出弹性，细节多确认一遍。", warn:"在出行上，宜把安全和时间余量放在第一位。" },
+  其他:{ good:"整体来看，这件事是可以期待的。", mid:"整体来看，事情还在变化之中，需要一点耐心去梳理。", warn:"整体来看，此时更适合放慢脚步，先看清再行动。" }
+};
+const CLOSING = {
+  good:["顺势而为，莫负此兆。", "心既已动，便去做吧。", "天时在你，行之可也。"],
+  mid:["化繁为简，一步一步来。", "不急于求答案，答案自会浮现。", "少想一点，多做一点。"],
+  warn:["慢一点，未必是坏事。", "守得住，才走得远。", "退一步，也是一种前进。"]
+};
+function localReading(rec){
+  const [x, s, z] = rec.names.map(findSym);
+  const topic = (TOPICS.find(t => t.re.test(rec.q)) || { k:"其他" }).k;
+  const tone = z.tone || "mid";
+  return [
+    `【象 · ${x.name}】${x.read}`,
+    `【势 · ${s.name}】${s.read}`,
+    `【兆 · ${z.name}】${z.read}${TOPIC_LINE[topic][tone]}`,
+    `【贞人一言】${rand(CLOSING[tone])}`
+  ].join("\n\n");
+}
+async function typeOut(text){
+  const el = $("#reading"); let i = 0;
+  while (i < text.length){
+    if (state.record == null) return;
+    i = Math.min(text.length, i + 2 + Math.floor(Math.random() * 3));
+    renderReading(text.slice(0, i), true);
+    await sleep(28);
+  }
+  renderReading(text, false);
+}
+
+/* ---------- AI 解卦（OpenAI 兼容接口，流式输出） ---------- */
+function buildMessages(rec){
+  const syms = rec.names.map(findSym);
+  return [
+    { role:"system", content:
+`你是“甲影”，一位精通商代甲骨占卜、同时懂现代心理学的贞人。用户问一件事，已灼甲得到三个甲骨文字：
+象（现状）、势（行动倾向）、兆（结果征兆）。请结合用户的问题，给出温和、具体、有启发性的解读。
+要求：
+1. 用简体中文，语气古雅但通俗，不要堆砌文言；总字数 220~320 字。
+2. 严格按以下四段输出，每段以【】标题开头，段与段之间空一行：
+【象 · X】结合问题解读现状
+【势 · X】给出可执行的行动建议
+【兆 · X】说明可能的走向
+【贞人一言】一句话总结（不超过 20 字）
+3. 不要做医疗、法律、投资的确定性判断；遇到这类问题，提醒用户结合现实或寻求专业意见。
+4. 不要输出 Markdown 符号（如 #、*）。` },
+    { role:"user", content:
+`所问：${rec.q}
+象：${syms[0].name}（${syms[0].meaning}）
+势：${syms[1].name}（${syms[1].meaning}）
+兆：${syms[2].name}（${syms[2].meaning}）
+卜辞：${rec.verse}` }
+  ];
+}
+async function aiStream(rec, onDelta, signal){
+  const base = cfg.base.replace(/\/+$/, "");
+  const res = await fetch(base + "/chat/completions", {
+    method:"POST", signal,
+    headers:{ "Content-Type":"application/json", "Authorization":"Bearer " + cfg.key },
+    body: JSON.stringify({ model: cfg.model, messages: buildMessages(rec), stream:true, temperature:0.9, max_tokens:700 })
+  });
+  if (!res.ok){ let t = ""; try{ t = await res.text(); }catch(e){} throw new Error("HTTP " + res.status + " " + t.slice(0, 120)); }
+  const reader = res.body.getReader(); const dec = new TextDecoder(); let buf = "", full = "";
+  while (true){
+    const { done, value } = await reader.read(); if (done) break;
+    buf += dec.decode(value, { stream:true });
+    const lines = buf.split("\n"); buf = lines.pop();
+    for (const line of lines){
+      const l = line.trim(); if (!l.startsWith("data:")) continue;
+      const data = l.slice(5).trim(); if (data === "[DONE]") continue;
+      try{ const j = JSON.parse(data); const d = j.choices?.[0]?.delta?.content || ""; if (d){ full += d; onDelta(full); } }catch(e){}
+    }
+  }
+  return full.replace(/[#*]/g, "").trim();
+}
+async function interpret(rec){
+  if (state.aiCtrl) state.aiCtrl.abort();
+  $("#readingTip").innerHTML = "";
+  const hasAI = cfg.base && cfg.key && cfg.model;
+  if (hasAI){
+    setBadge(true);
+    renderReading("贞人正在观兆", true);
+    const ctrl = new AbortController(); state.aiCtrl = ctrl;
+    try{
+      const text = await aiStream(rec, full => renderReading(full.replace(/[#*]/g, ""), true), ctrl.signal);
+      if (!text) throw new Error("空回复");
+      renderReading(text, false);
+      rec.reading = text; rec.ai = true;
+    }catch(err){
+      if (err.name === "AbortError") return;
+      console.warn(err);
+      setBadge(false);
+      const t = localReading(rec); rec.reading = t; rec.ai = false;
+      await typeOut(t);
+      $("#readingTip").innerHTML = `AI 暂时没有回应（${esc(String(err.message).slice(0, 40))}），已改用离线解卦 · <a id="retryAI">重试</a>`;
+      const r = $("#retryAI"); if (r) r.onclick = () => interpret(rec);
+    }
+  } else {
+    setBadge(false);
+    const t = localReading(rec); rec.reading = t; rec.ai = false;
+    await typeOut(t);
+    $("#readingTip").innerHTML = `当前为离线解卦 · <a id="goSet">接入 AI 解卦</a>`;
+    $("#goSet").onclick = openSettings;
+  }
+  saveHistory(rec);
+}
+
+/* ---------- 历史 ---------- */
+function saveHistory(rec){
+  const list = LS.get("history", []).filter(r => r.id !== rec.id);
+  list.unshift(rec); LS.set("history", list.slice(0, 50));
+}
+function renderHistory(){
+  const list = LS.get("history", []);
+  $("#histList").innerHTML = list.length ? list.map(r => `
+    <div class="hist-item" data-id="${r.id}">
+      <div class="hist-glyphs">${r.names.map(n => `<img src="${glyphSrc(n)}" alt="${n}">`).join("")}</div>
+      <div class="hist-text"><div class="q">${esc(r.q)}</div><div class="d">${fmtDate(r.time)} · ${r.names.join("")}${r.ai ? " · AI" : ""}</div></div>
+    </div>`).join("") : `<div class="empty">尚无占卜记录</div>`;
+}
+$("#histBtn").onclick = () => { renderHistory(); openOv("history"); };
+$("#histList").onclick = e => {
+  const it = e.target.closest(".hist-item"); if (!it) return;
+  const rec = LS.get("history", []).find(r => String(r.id) === it.dataset.id);
+  if (rec){ closeOv("history"); state.q = rec.q; showResult(rec, true); }
+};
+$("#histClear").onclick = () => { if (confirm("确定清空全部占卜记录？")){ LS.set("history", []); renderHistory(); } };
+
+/* ---------- 返回 / 再问 / 焚甲 ---------- */
+function backToAsk(clear){
+  if (state.aiCtrl) state.aiCtrl.abort();
+  state.record = null; state.busy = false;
+  if (clear){ $("#qInput").value = ""; onInput(); }
+  renderDaily(); setView("ask");
+}
+$("#backBtn").onclick = () => {
+  const v = $("#app").dataset.view;
+  if (v === "cast" && state.busy){ toast("兆纹正在显现，请稍候"); return; }
+  backToAsk(false);
+};
+$("#againBtn").onclick = () => backToAsk(true);
+$("#burnBtn").onclick = async () => {
+  if (state.aiCtrl) state.aiCtrl.abort();
+  const card = $("#resultCard"); card.classList.add("burn");
+  burstSparks(card, 26); vibe([20, 30, 20, 30, 60]);
+  await sleep(1600);
+  backToAsk(true); toast("甲已焚，问已了");
+};
+
+/* ================= 签图生成（Canvas，可截图保存） ================= */
+function loadImg(src){ return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; }); }
+function tint(img, color, size){
+  const c = document.createElement("canvas"); c.width = c.height = size;
+  const g = c.getContext("2d");
+  const r = Math.min(size / img.width, size / img.height);
+  const w = img.width * r, h = img.height * r;
+  g.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+  g.globalCompositeOperation = "source-in"; g.fillStyle = color; g.fillRect(0, 0, size, size);
+  return c;
+}
+function wrapText(g, text, x, y, maxW, lh, maxLines, align = "left"){
+  const out = []; let line = "";
+  for (const para of text.split("\n")){
+    if (!para){ out.push(""); continue; }
+    for (const ch of para){
+      if (g.measureText(line + ch).width > maxW){ out.push(line); line = ch; } else line += ch;
+    }
+    out.push(line); line = "";
+  }
+  let lines = out;
+  if (maxLines && lines.length > maxLines){ lines = lines.slice(0, maxLines); lines[maxLines - 1] = lines[maxLines - 1].slice(0, -1) + "……"; }
+  g.textAlign = align;
+  lines.forEach((l, i) => g.fillText(l, x, y + i * lh));
+  return y + lines.length * lh;
+}
+async function makeShareImage(rec){
+  const W = 1080, H = 1720, c = document.createElement("canvas"); c.width = W; c.height = H;
+  const g = c.getContext("2d"), serif = getComputedStyle(document.body).fontFamily;
+  // 背景
+  let grd = g.createLinearGradient(0, 0, 0, H); grd.addColorStop(0, "#1a140f"); grd.addColorStop(1, "#0b0907");
+  g.fillStyle = grd; g.fillRect(0, 0, W, H);
+  grd = g.createRadialGradient(W / 2, 0, 0, W / 2, 0, 900); grd.addColorStop(0, "rgba(216,180,106,.22)"); grd.addColorStop(1, "transparent");
+  g.fillStyle = grd; g.fillRect(0, 0, W, H);
+  g.strokeStyle = "rgba(79,240,208,.05)"; g.lineWidth = 1;
+  for (let x = 0; x < W; x += 54){ g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+  for (let y = 0; y < H; y += 54){ g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+  g.strokeStyle = "rgba(216,180,106,.35)"; g.lineWidth = 2; g.strokeRect(40, 40, W - 80, H - 80);
+  g.setLineDash([6, 8]); g.strokeStyle = "rgba(216,180,106,.18)"; g.strokeRect(58, 58, W - 116, H - 116); g.setLineDash([]);
+  // 标题
+  g.fillStyle = "#e8d6b0"; g.font = `64px ${serif}`; g.textAlign = "center";
+  g.shadowColor = "rgba(216,180,106,.5)"; g.shadowBlur = 20; g.fillText("甲 影 · 卜 辞", W / 2, 150); g.shadowBlur = 0;
+  g.fillStyle = "#4ff0d0"; g.font = "24px Consolas, monospace"; g.fillText("CYBER ORACLE · NO." + String(rec.id).slice(-6), W / 2, 196);
+  g.fillStyle = "#9a8a70"; g.font = `26px ${serif}`; g.fillText(fmtDate(rec.time) + " · " + ganzhi(rec.time), W / 2, 240);
+  // 问
+  g.fillStyle = "#e8d6b0"; g.font = `38px ${serif}`;
+  let y = wrapText(g, "「" + rec.q + "」", W / 2, 316, 860, 54, 2, "center");
+  // 龟甲
+  const shell = await loadImg(A.shell);
+  const sw = 440, sh = 600, sx = (W - sw) / 2, sy = y + 10;
+  g.save(); g.beginPath(); g.ellipse(W / 2, sy + sh / 2, sw / 2, sh / 2, 0, 0, Math.PI * 2); g.clip();
+  g.filter = "sepia(.25) brightness(.9)";
+  // 与网页同样的裁切：取原图中龟甲区域
+  g.drawImage(shell, shell.width * .205, shell.height * .06, shell.width * .55, shell.height * .875, sx, sy, sw, sh);
+  g.filter = "none";
+  grd = g.createRadialGradient(W / 2, sy + sh / 2, sw * .3, W / 2, sy + sh / 2, sh / 2);
+  grd.addColorStop(0, "transparent"); grd.addColorStop(1, "rgba(13,11,9,.6)"); g.fillStyle = grd; g.fillRect(sx, sy, sw, sh);
+  g.restore();
+  // 兆纹（复用网页上生成的路径）
+  const svgPaths = [...document.querySelectorAll("#cracks path")];
+  if (svgPaths.length){
+    g.save(); g.translate(sx, sy); g.scale(sw / 100, sh / 140);
+    g.strokeStyle = "rgba(42,20,6,.9)"; g.lineCap = "round"; g.lineJoin = "round";
+    svgPaths.forEach(p => { g.lineWidth = parseFloat(p.getAttribute("stroke-width")) * .6; g.stroke(new Path2D(p.getAttribute("d"))); });
+    g.restore();
+  }
+  // 三字刻于甲上
+  const syms = rec.names.map(findSym);
+  const imgs = await Promise.all(syms.map(s => loadImg(glyphSrc(s.name))));
+  imgs.forEach((im, i) => {
+    const gs = 130, gy = sy + sh * [.27, .52, .77][i] - gs / 2;
+    g.globalAlpha = .55; g.drawImage(tint(im, "#fff3da", gs), W / 2 - gs / 2, gy + 2);
+    g.globalAlpha = .9; g.drawImage(tint(im, "#2a1406", gs), W / 2 - gs / 2, gy); g.globalAlpha = 1;
+  });
+  y = sy + sh + 50;
+  // 象势兆三栏
+  const colW = 300;
+  syms.forEach((s, i) => {
+    const cx = W / 2 + (i - 1) * colW;
+    g.textAlign = "center";
+    g.fillStyle = "#4ff0d0"; g.font = "24px Consolas, monospace"; g.fillText(s.cat, cx, y);
+    g.drawImage(tint(imgs[i], s.tone === "warn" ? "#e2836f" : "#e3c27f", 88), cx - 44, y + 16);
+    g.fillStyle = "#e8d6b0"; g.font = `40px ${serif}`; g.fillText(s.name, cx, y + 150);
+    g.fillStyle = "#9a8a70"; g.font = `22px ${serif}`; g.fillText(s.meaning, cx, y + 186);
+  });
+  y += 250;
+  g.fillStyle = "#d8b46a"; g.font = `34px ${serif}`; g.shadowColor = "rgba(216,180,106,.4)"; g.shadowBlur = 12;
+  y = wrapText(g, rec.verse, W / 2, y, 880, 50, 2, "center"); g.shadowBlur = 0;
+  // 解读摘要
+  const reading = (rec.reading || "").replace(/\n\n/g, "\n");
+  g.fillStyle = "#cdbd9c"; g.font = `27px ${serif}`;
+  wrapText(g, reading, 120, y + 24, W - 240, 44, Math.floor((H - 125 - (y + 24)) / 44), "left");
+  // 落款
+  g.fillStyle = "#5d5243"; g.font = `22px ${serif}`; g.textAlign = "center";
+  g.fillText("卜以决疑 · 不疑何卜 · 结果仅供娱乐", W / 2, H - 90);
+  return c.toDataURL("image/png");
+}
+$("#saveBtn").onclick = async () => {
+  if (!state.record) return;
+  const b = $("#saveBtn"); b.disabled = true; b.textContent = "正在拓印…";
+  try{
+    const url = await makeShareImage(state.record);
+    $("#shareImg").src = url; $("#shareDl").href = url;
+    $("#shareDl").download = `甲影_${state.record.names.join("")}_${String(state.record.id).slice(-6)}.png`;
+    openOv("share"); vibe(20);
+  }catch(e){ console.error(e); toast("签图生成失败，可直接截屏保存"); }
+  b.disabled = false; b.textContent = "保存签图";
+};
+
+/* ================= 设置 ================= */
+function openSettings(){
+  $("#sBase").value = cfg.base; $("#sModel").value = cfg.model; $("#sKey").value = cfg.key;
+  $("#sVol").value = cfg.vol; $("#sVolV").textContent = cfg.vol + "%";
+  $("#sLimit").checked = cfg.limit; $("#sVibe").checked = cfg.vibe;
+  $("#sPreset").value = "";
+  openOv("settings");
+}
+$("#setBtn").onclick = openSettings;
+$("#sPreset").onchange = e => { if (!e.target.value) return; const [b, m] = e.target.value.split("|"); $("#sBase").value = b; $("#sModel").value = m; };
+$("#sVol").oninput = e => {
+  $("#sVolV").textContent = e.target.value + "%";
+  cfg.vol = +e.target.value; if (!bgm.paused){ clearInterval(fadeT); bgm.volume = targetVol(); } else if (cfg.vol > 0 && !cfg.muted) playBgm();
+};
+function readSettings(){
+  cfg.base = $("#sBase").value.trim(); cfg.model = $("#sModel").value.trim(); cfg.key = $("#sKey").value.trim();
+  cfg.vol = +$("#sVol").value; cfg.limit = $("#sLimit").checked; cfg.vibe = $("#sVibe").checked;
+}
+$("#sSave").onclick = () => { readSettings(); LS.set("cfg", cfg); renderDaily(); closeOv("settings"); toast(cfg.key ? "已保存 · AI 解卦已启用" : "已保存"); };
+$("#sTest").onclick = async () => {
+  readSettings();
+  if (!cfg.base || !cfg.key || !cfg.model){ toast("请先填写接口地址、模型和 Key"); return; }
+  const b = $("#sTest"); b.disabled = true; b.textContent = "测试中…";
+  try{
+    const res = await fetch(cfg.base.replace(/\/+$/, "") + "/chat/completions", {
+      method:"POST", headers:{ "Content-Type":"application/json", "Authorization":"Bearer " + cfg.key },
+      body: JSON.stringify({ model: cfg.model, messages:[{ role:"user", content:"回复“可”一个字" }], max_tokens:5 })
+    });
+    toast(res.ok ? "✓ 连接成功" : "连接失败：HTTP " + res.status);
+  }catch(e){ toast("连接失败：网络或跨域受限"); }
+  b.disabled = false; b.textContent = "测试 AI";
+};
+
+/* ================= 初始化 ================= */
+$("#heroGlyph").src = glyphSrc(rand(ALL_NAMES.filter(n => A.glyphs[n] || true)));
+renderSoundIcon(); renderDaily(); onInput();
+// 预热图片解码，避免龟甲出现慢
+[A.shell, ...ALL_NAMES.map(glyphSrc)].forEach(src => { const i = new Image(); i.decoding = "async"; i.src = src; });
+document.addEventListener("visibilitychange", () => { if (document.hidden && !bgm.paused) bgm.pause(); else if (!document.hidden && !cfg.muted && state.q) playBgm(); });
+</script>
+</body>
+</html>
